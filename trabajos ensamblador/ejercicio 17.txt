@@ -1,0 +1,39 @@
+.Const
+
+.Data?
+	ResEnTexto Byte 5 Dup(?)       ; Buffer de texto para conversiones numéricas
+
+.Data
+	titulo Byte "Monitor Termico", 0
+	msj1 Byte "Peligro: refrigeracion liquida al maximo", 0
+	msj2 Byte "Temperatura dentro de rango seguro", 0
+	despedida Byte "Lectura del socket finalizada", 0
+	desp Byte "Estatus termico", 0
+	temp_subida DWord 22          ; Valor de incremento térmico por hilo
+	aumento DWord 0H              ; Variable para almacenar el aumento térmico acumulado (4 hilos)
+
+.Code
+
+start:
+	Mov Eax, temp_subida          ; Carga el incremento del hilo 1 en EAX
+	Add Eax, temp_subida          ; Suma el incremento del hilo 2
+	Add Eax, temp_subida          ; Suma el incremento del hilo 3
+	Add Eax, temp_subida          ; Suma el incremento del hilo 4
+	Mov aumento, Eax              ; Almacena el total acumulado en 'aumento'
+	Cmp Eax, 80                   ; Compara si el aumento es mayor a 80
+	Jg peligro                    ; Si es estrictamente mayor a 80, salta a la etiqueta 'peligro'
+	Invoke MessageBox, 0, Addr msj2, Addr titulo, MB_OK ; Si es menor o igual, imprime rango seguro
+	Invoke dwtoa, aumento, Addr ResEnTexto ; Convierte la temperatura acumulada a texto
+	Invoke MessageBox, 0, Addr ResEnTexto, Addr titulo, MB_OK ; Muestra la temperatura en pantalla
+	Jmp salida                    ; Salta a la salida
+
+peligro:
+	Sub aumento, 15               ; Activa ventiladores restando 15 al valor proyectado
+	Invoke MessageBox, 0, Addr msj1, Addr titulo, MB_OK ; Imprime "Peligro: refrigeracion liquida al maximo"
+	Invoke dwtoa, aumento, Addr ResEnTexto ; Convierte el valor ajustado a texto
+	Invoke MessageBox, 0, Addr ResEnTexto, Addr titulo, MB_OK ; Muestra el resultado ajustado
+
+salida:
+	Invoke MessageBox, 0, Addr despedida, Addr desp, MB_OK ; Mensaje final: "Lectura del socket finalizada"
+	Invoke ExitProcess, 0         ; Termina el programa
+End start

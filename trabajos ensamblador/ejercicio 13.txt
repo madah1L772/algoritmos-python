@@ -1,0 +1,36 @@
+.Const                      ; Segmento para constantes (vacío en este programa)
+
+.Data?                      ; Segmento para variables no inicializadas (reservadas en memoria sin valor previo)
+ResEnTexto Byte 5 Dup(?)    ; Reserva 5 bytes sin inicializar para guardar el voltaje convertido a cadena ASCII
+
+.Data                       ; Segmento para variables inicializadas (datos definidos desde el inicio)
+	voltaje DWord 50        ; Entero decimal de 32 bits inicializado en 50 para el cálculo de voltaje
+	optimo Byte "Voltaje optimo: balance de energia correcto", 0 ; Mensaje ASCII terminado en nulo (0) cuando el voltaje es igual a 200
+	anormal Byte "Voltaje fuera de lo normal: ", 0 ; Mensaje ASCII terminado en nulo (0) cuando el voltaje no es igual a 200
+	adios Byte "Registro guardo en la memoria", 0 ; Mensaje ASCII de cierre terminado en nulo (0)
+	estatus Byte "Estatus de voltaje", 0 ; Cadena ASCII terminada en nulo (0) usada como título en los cuadros de mensaje
+
+.Code                       ; Segmento donde reside el código ejecutable del programa
+
+start:                      ; Etiqueta que marca el punto de inicio del programa
+	Mov Eax, voltaje        ; Carga el valor de 'voltaje' (50) en el registro acumulador EAX
+	IMul Eax, 4             ; Multiplica con signo EAX (50) por 4 y guarda 200 en EAX
+	Mov voltaje, Eax        ; Actualiza la variable 'voltaje' en memoria con el nuevo valor (200)
+	Cmp Eax, 200            ; Compara el valor de EAX (200) contra 200
+	Je restriccion          ; Si EAX es igual (Jump if Equal) a 200, salta a la etiqueta 'restriccion'
+	Invoke MessageBox, 0, Addr anormal, Addr estatus, MB_OK ; Si EAX no es 200, muestra el mensaje de voltaje fuera de lo normal
+	Invoke dwtoa, voltaje, Addr ResEnTexto ; Convierte el valor de 'voltaje' a texto ASCII en 'ResEnTexto'
+	Invoke MessageBox, 0, Addr ResEnTexto, Addr estatus, MB_OK ; Muestra un cuadro con el valor numérico del voltaje
+
+	Jmp salida              ; Salta incondicionalmente a 'salida' para omitir el bloque 'restriccion'
+
+restriccion:                ; Etiqueta ejecutada solo cuando EAX == 200
+
+	Invoke MessageBox, 0, Addr optimo, Addr estatus, MB_OK ; Muestra el mensaje de voltaje óptimo con título "Estatus de voltaje"
+	Invoke dwtoa, voltaje, Addr ResEnTexto ; Convierte 'voltaje' (200) a cadena ASCII en 'ResEnTexto'
+	Invoke MessageBox, 0, Addr ResEnTexto, Addr estatus, MB_OK ; Muestra un cuadro con el texto "200" y título "Estatus de voltaje"
+salida:                     ; Etiqueta de cierre común para ambos caminos
+	Invoke MessageBox, 0, Addr adios, Addr estatus, MB_OK ; Muestra "Registro guardo en la memoria" con título "Estatus de voltaje"
+	Invoke ExitProcess, 0   ; Termina el proceso de forma limpia devolviendo el código de salida 0
+
+End start                   ; Marca el final del código fuente y define 'start' como punto de entrada

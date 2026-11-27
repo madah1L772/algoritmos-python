@@ -1,0 +1,31 @@
+.Const                      ; Segmento para constantes (vacío en este programa)
+
+.Data?                      ; Segmento para variables no inicializadas (vacío en este programa)
+
+.Data                       ; Segmento para variables inicializadas (datos definidos desde el inicio)
+	armadura DWord 0H       ; Variable de 32 bits inicializada en 0 para acumular el valor de la armadura
+	titulo1 Byte "Armadura intacta", 0 ; Cadena ASCII terminada en nulo (0) para el primer estado
+	titulo2 Byte "Armadura dañada", 0  ; Cadena ASCII terminada en nulo (0) para el segundo estado
+	titulo Byte "Estatus de armadura", 0 ; Cadena ASCII terminada en nulo (0) que sirve como título de las ventanas
+	titulo3 Byte "Estado de armadura actualizado", 0 ; Cadena ASCII terminada en nulo (0) para el mensaje final
+.Code                       ; Segmento donde reside el código ejecutable del programa
+
+start:                      ; Etiqueta que marca el punto de inicio del programa
+	Mov Eax, armadura       ; Carga el valor inicial de 'armadura' (0) en el registro acumulador EAX
+	Add Eax, 50             ; Suma 50 al contenido de EAX (EAX pasa a valer 50)
+	Add Eax, 11             ; Suma 11 al contenido de EAX (EAX pasa a valer 61)
+	Add Eax, 12             ; Suma 12 al contenido de EAX (EAX pasa a valer 73)
+	Cmp Eax, 50             ; Compara el valor de EAX (73) contra 50
+
+	Jl damage               ; Si EAX es menor (Jump if Less) que 50, salta a la etiqueta 'damage'
+
+	Invoke MessageBox, 0, Addr titulo2, Addr titulo, MB_OK ; Si EAX >= 50, muestra "Armadura dañada" con título "Estatus de armadura"
+	Jmp salida              ; Salta incondicionalmente a 'salida' para omitir el bloque 'damage'
+
+damage:                     ; Etiqueta ejecutada solo si EAX < 50
+	Invoke MessageBox, 0, Addr titulo1, Addr titulo, MB_OK ; Muestra "Armadura intacta" con título "Estatus de armadura"
+salida:                     ; Etiqueta de cierre común para ambos caminos
+	Invoke MessageBox, 0, Addr titulo3, Addr titulo, MB_OK ; Muestra "Estado de armadura actualizado" con título "Estatus de armadura"
+	Invoke ExitProcess, 0   ; Termina el proceso de forma limpia devolviendo el código de salida 0
+
+End start                   ; Marca el final del código fuente y define 'start' como punto de entrada

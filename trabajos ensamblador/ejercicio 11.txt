@@ -1,0 +1,36 @@
+.Const                      ; Segmento para constantes (vacío en este programa)
+
+.Data?                      ; Segmento para variables no inicializadas (reservadas en memoria sin valor previo)
+ResEnTexto Byte 5 Dup(?)    ; Reserva 5 bytes sin inicializar para guardar el resultado convertido a texto ASCII
+
+.Data                       ; Segmento para variables inicializadas (datos definidos desde el inicio)
+resultado DWord 0H          ; Variable de 32 bits inicializada en 0 para almacenar el resultado de la operación
+  titulo Byte "Gestor de descuentos", 0 ; Cadena ASCII terminada en nulo (0) para el título de las ventanas
+  producto DWord 078        ; Valor entero decimal 78 (sin sufijo H, en MASM se interpreta como decimal 78)
+  multi DWord 4H            ; Entero de 32 bits en hexadecimal: 4H = 4 en decimal
+  descuento DWord 0AH       ; Entero de 32 bits en hexadecimal: 0AH = 10 en decimal
+  sinDescuento Byte "no hay descuento", 0 ; Mensaje ASCII terminado en nulo (0) cuando no se cumple la condición
+
+  adios Byte "vuelva pronto", 0 ; Mensaje ASCII de despedida terminado en nulo (0)
+
+.Code                       ; Segmento donde reside el código ejecutable del programa
+
+start:                      ; Etiqueta que marca el punto de inicio del programa
+   Mov Eax, producto        ; Carga el valor de 'producto' (78) en el registro acumulador EAX
+   IMul Eax, multi          ; Multiplica con signo EAX (78) por 'multi' (4) y guarda 312 en EAX
+   Sub Eax, descuento       ; Resta 'descuento' (10) al contenido de EAX (312 - 10 = 302 / 12EH)
+   Mov resultado, Eax       ; Guarda el resultado calculado (302) en la variable 'resultado'
+   Cmp Eax, 046H            ; Compara EAX (302) contra 046H (70 en decimal)
+   Jl discount              ; Si EAX es menor (Jump if Less) que 70, salta a la etiqueta 'discount'
+   Invoke dwtoa, resultado, Addr ResEnTexto ; Convierte 'resultado' (302) a cadena ASCII en 'ResEnTexto'
+   Invoke MessageBox, 0, Addr ResEnTexto, Addr titulo, MB_OK ; Muestra el cuadro de mensaje con el resultado
+   Jmp salida               ; Salta incondicionalmente hacia la etiqueta 'salida' para no ejecutar 'discount'
+
+discount:                   ; Etiqueta ejecutada solo si EAX < 70
+Invoke MessageBox, 0, Addr sinDescuento, Addr titulo, MB_OK ; Muestra el mensaje "no hay descuento"
+
+salida:                     ; Etiqueta de cierre común para ambos caminos
+	Invoke MessageBox, 0, Addr adios, Addr titulo, MB_OK ; Muestra el mensaje "vuelva pronto"
+	Invoke ExitProcess, 0   ; Termina el proceso de forma limpia devolviendo el código de salida 0
+
+End start                   ; Marca el final del código fuente y define 'start' como punto de entrada

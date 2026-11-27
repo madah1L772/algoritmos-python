@@ -1,0 +1,40 @@
+.Const
+
+.Data?
+	ResEnTexto Byte 5 Dup(?)       ; Buffer de texto para conversiones
+
+.Data
+	titulo Byte "Puerto Serie", 0
+	msj1 Byte "Buffer seguro: listo para procesar", 0
+	msj2 Byte "Riesgo de desbordamiento: descartando paquete", 0
+	despedida Byte "Canal libre", 0
+	desp Byte "Estatus de red", 0
+	tam_paquete1 DWord 16         ; Tamaño del paquete 1
+	tam_paquete2 DWord 20         ; Tamaño del paquete 2
+	tam_paquete3 DWord 18         ; Tamaño del paquete 3
+	tam_paquete4 DWord 24         ; Tamaño del paquete 4
+	buffer DWord 0H               ; Variable para el espacio total ocupado (búfer)
+
+.Code
+
+start:
+	Mov Eax, tam_paquete1         ; Carga el tamaño del paquete 1 en EAX
+	Add Eax, tam_paquete2         ; Suma el tamaño del paquete 2
+	Add Eax, tam_paquete3         ; Suma el tamaño del paquete 3
+	Add Eax, tam_paquete4         ; Suma el tamaño del paquete 4
+	Mov buffer, Eax               ; Guarda la suma total en la variable 'buffer'
+	Cmp Eax, 64                   ; Compara si el tamaño total es menor o igual a 64
+	Jle seguro                    ; Si es menor o igual a 64, salta a 'seguro'
+	Invoke MessageBox, 0, Addr msj2, Addr titulo, MB_OK ; Si es mayor, advierte riesgo de desbordamiento
+	Sub buffer, 16                ; Resta 16 al búfer para mitigar el desbordamiento
+	Invoke dwtoa, buffer, Addr ResEnTexto ; Convierte el nuevo valor del búfer a texto
+	Invoke MessageBox, 0, Addr ResEnTexto, Addr titulo, MB_OK ; Muestra el búfer resultante
+	Jmp salida                    ; Salta al final
+
+seguro:
+	Invoke MessageBox, 0, Addr msj1, Addr titulo, MB_OK ; Muestra el mensaje "Buffer seguro: listo para procesar"
+
+salida:
+	Invoke MessageBox, 0, Addr despedida, Addr desp, MB_OK ; Mensaje final: "Canal libre"
+	Invoke ExitProcess, 0         ; Termina el programa
+End start

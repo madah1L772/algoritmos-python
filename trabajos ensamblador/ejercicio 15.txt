@@ -1,0 +1,39 @@
+.Const
+
+.Data?
+	ResEnTexto Byte 5 Dup(?)       ; Buffer para convertir enteros a texto
+
+.Data
+	titulo Byte "Auditoria de Seguridad", 0
+	msj1 Byte "Alerta: actividad sospechosa detectada", 0
+	msj2 Byte "Acceso sin incidentes", 0
+	despedida Byte "Fin de auditoria", 0
+	desp Byte "Estatus de auditoria", 0
+	fallos1 DWord 2               ; Bloque de intentos erróneos 1
+	fallos2 DWord 0               ; Bloque de intentos erróneos 2
+	fallos3 DWord 3               ; Bloque de intentos erróneos 3
+	totalFallos DWord 0H          ; Variable para almacenar el total de fallos
+	alertasSeguridad DWord 0H     ; Contador de alertas de seguridad
+
+.Code
+
+start:
+	Mov Eax, fallos1              ; Carga los fallos del primer bloque en EAX
+	Add Eax, fallos2              ; Suma los fallos del segundo bloque
+	Add Eax, fallos3              ; Suma los fallos del tercer bloque
+	Mov totalFallos, Eax          ; Guarda la suma total en la variable totalFallos
+	Cmp Eax, 0                    ; Compara si el total de fallos es igual a 0
+	Jne sospechoso                ; Si es diferente de 0 (fallos != 0), salta a la etiqueta 'sospechoso'
+	Invoke MessageBox, 0, Addr msj2, Addr titulo, MB_OK ; Si es 0, imprime "Acceso sin incidentes"
+	Jmp salida                    ; Salta directamente al bloque de salida
+
+sospechoso:
+	Add alertasSeguridad, 1       ; Suma 1 al contador de alertas de seguridad
+	Invoke MessageBox, 0, Addr msj1, Addr titulo, MB_OK ; Imprime "Alerta: actividad sospechosa detectada"
+	Invoke dwtoa, totalFallos, Addr ResEnTexto ; Convierte el total de fallos a cadena de texto
+	Invoke MessageBox, 0, Addr ResEnTexto, Addr titulo, MB_OK ; Muestra el total de fallos en un MessageBox
+
+salida:
+	Invoke MessageBox, 0, Addr despedida, Addr desp, MB_OK ; Mensaje final obligatorio: "Fin de auditoria"
+	Invoke ExitProcess, 0         ; Termina la ejecución del programa
+End start

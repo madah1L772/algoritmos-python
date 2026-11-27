@@ -1,0 +1,22 @@
+.Const                      ; Segmento para definir valores constantes (vacío en este programa)
+
+.Data?                      ; Segmento para variables sin valor inicial (reservadas en memoria)
+    ResEnTexto Byte 5 Dup(?) ; Reserva 5 bytes sin inicializar para el resultado convertido a texto ASCII
+
+.Data                       ; Segmento para variables con valor inicial
+    nUno      DWord 0AH     ; Entero de 32 bits en hexadecimal: 0AH = 10 en decimal
+    nDos      DWord 0FH     ; Entero de 32 bits en hexadecimal: 0FH = 15 en decimal
+    resultado DWord 0H      ; Variable de 32 bits inicializada en 0 para almacenar la suma (10 + 15 = 25 / 19H)
+
+.Code                       ; Segmento donde reside la lógica y código ejecutable del programa
+
+start:                      ; Etiqueta que marca el punto de inicio del programa
+    Mov Eax, nUno           ; Carga el valor de nUno (10) desde memoria al registro EAX
+    Add Eax, nDos           ; Suma nDos (15) al contenido de EAX (EAX pasa a valer 25)
+    Mov resultado, Eax      ; Guarda la suma final desde EAX hacia la variable 'resultado'
+
+    Invoke dwtoa, resultado, Addr ResEnTexto ; Convierte el entero en 'resultado' a cadena ASCII en 'ResEnTexto'
+    Invoke MessageBox, 0, Addr ResEnTexto, NULL, MB_OK ; Muestra un cuadro con el texto "25" y sin título (NULL)
+    Invoke ExitProcess, 0   ; Finaliza el proceso limpiamente con código de salida 0
+
+End start                   ; Fin del código fuente y definición de 'start' como punto de entrada

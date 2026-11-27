@@ -1,0 +1,39 @@
+.Const
+
+.Data?
+	ResEnTexto Byte 5 Dup(?)       ; Buffer de texto para créditos académicos
+
+.Data
+	titulo Byte "Control Escolar", 0
+	msj1 Byte "Habilitado para tramite de servicio social", 0
+	msj2 Byte "Creditos pendientes para liberacion", 0
+	despedida Byte "Consulta de expediente concluida", 0
+	desp Byte "Estatus academico", 0
+	creditos_materia1 DWord 15    ; Créditos de la materia modular 1
+	creditos_materia2 DWord 18    ; Créditos de la materia modular 2
+	creditos_materia3 DWord 14    ; Créditos de la materia modular 3
+	creditos DWord 0H             ; Variable para los créditos acumulados totales
+
+.Code
+
+start:
+	Mov Eax, creditos_materia1    ; Carga los créditos de la primera materia en EAX
+	Add Eax, creditos_materia2    ; Suma los créditos de la segunda materia
+	Add Eax, creditos_materia3    ; Suma los créditos de la tercera materia
+	Mov creditos, Eax             ; Almacena el avance sumado en la variable 'creditos'
+	Cmp Eax, 45                   ; Compara si los créditos acumulados son mayor o igual a 45
+	Jge habilitado                ; Si es mayor o igual a 45, salta a la etiqueta 'habilitado'
+	Invoke MessageBox, 0, Addr msj2, Addr titulo, MB_OK ; Si es menor, imprime créditos pendientes
+	Invoke dwtoa, creditos, Addr ResEnTexto ; Convierte los créditos acumulados a texto
+	Invoke MessageBox, 0, Addr ResEnTexto, Addr titulo, MB_OK ; Muestra el total de créditos en pantalla
+	Jmp salida                    ; Salta al final
+
+habilitado:
+	Invoke MessageBox, 0, Addr msj1, Addr titulo, MB_OK ; Muestra el mensaje de habilitación para servicio social
+	Invoke dwtoa, creditos, Addr ResEnTexto ; Convierte los créditos a texto
+	Invoke MessageBox, 0, Addr ResEnTexto, Addr titulo, MB_OK ; Muestra el total de créditos obtenidos
+
+salida:
+	Invoke MessageBox, 0, Addr despedida, Addr desp, MB_OK ; Mensaje final: "Consulta de expediente concluida"
+	Invoke ExitProcess, 0         ; Termina el programa
+End start

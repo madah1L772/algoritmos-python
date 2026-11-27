@@ -1,0 +1,39 @@
+.Const
+
+.Data?
+	ResEnTexto Byte 5 Dup(?)       ; Buffer auxiliar de texto
+
+.Data
+	titulo Byte "Control de Combustible", 0
+	msj1 Byte "Consumo eficiente: modo crucero activo", 0
+	msj2 Byte "Consumo excesivo: reduciendo potencia de impulso", 0
+	despedida Byte "Telemetria transmitida", 0
+	desp Byte "Estatus de nave", 0
+	gasto_sector1 DWord 12        ; Gasto de combustible en el sector 1
+	gasto_sector2 DWord 15        ; Gasto de combustible en el sector 2
+	gasto_sector3 DWord 10        ; Gasto de combustible en el sector 3
+	consumo DWord 0H              ; Variable para el consumo total
+	potencia DWord 100            ; Potencia inicial de impulso
+
+.Code
+
+start:
+	Mov Eax, gasto_sector1        ; Carga el consumo del sector 1 en EAX
+	Add Eax, gasto_sector2        ; Suma el consumo del sector 2
+	Add Eax, gasto_sector3        ; Suma el consumo del sector 3
+	Mov consumo, Eax              ; Almacena la suma total en la variable 'consumo'
+	Cmp Eax, 30                   ; Compara si el consumo es menor o igual a 30
+	Jle eficiente                 ; Si es menor o igual a 30, salta a la etiqueta 'eficiente'
+	Invoke MessageBox, 0, Addr msj2, Addr titulo, MB_OK ; Si supera 30, imprime mensaje de consumo excesivo
+	Sub potencia, 10              ; Reduce la potencia en 10 unidades
+	Invoke dwtoa, consumo, Addr ResEnTexto ; Convierte el consumo total a texto
+	Invoke MessageBox, 0, Addr ResEnTexto, Addr titulo, MB_OK ; Muestra el total consumido
+	Jmp salida                    ; Salta a la salida
+
+eficiente:
+	Invoke MessageBox, 0, Addr msj1, Addr titulo, MB_OK ; Muestra el mensaje "Consumo eficiente: modo crucero activo"
+
+salida:
+	Invoke MessageBox, 0, Addr despedida, Addr desp, MB_OK ; Mensaje final: "Telemetria transmitida"
+	Invoke ExitProcess, 0         ; Finaliza el programa
+End start

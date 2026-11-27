@@ -1,0 +1,28 @@
+.Const                      ; Segmento para constantes (vacío en este programa)
+
+.Data?                      ; Segmento para variables no inicializadas (reservadas en memoria sin valor previo)
+	ResEnTexto Byte 5 Dup(?) ; Reserva 5 bytes sin inicializar para almacenar el resultado convertido a cadena de texto ASCII
+
+.Data                       ; Segmento para variables inicializadas (datos definidos desde el inicio)
+	n1 DWord 0AH            ; Entero de 32 bits (DWord) inicializado en 0AH hexadecimal (10 en decimal)
+	n2 DWord 0BH            ; Entero de 32 bits inicializado en 0BH hexadecimal (11 en decimal)
+	n3 DWord 0CH            ; Entero de 32 bits inicializado en 0CH hexadecimal (12 en decimal)
+	n4 DWord 0DH            ; Entero de 32 bits inicializado en 0DH hexadecimal (13 en decimal)
+	resultado DWord 0H      ; Variable de 32 bits inicializada en 0 para guardar la suma total (10+11+12+13 = 46 / 2EH)
+	titulo Byte "Resultado", 0 ; Cadena de caracteres terminada en nulo (0) que servirá como título de la ventana
+
+.Code                       ; Segmento donde reside el código ejecutable del programa
+
+start:                      ; Etiqueta de inicio (punto de entrada del programa)
+	Mov Eax, n1             ; Carga el valor de n1 (10) en el registro acumulador de 32 bits EAX
+	Add Eax, n2             ; Suma el valor de n2 (11) a EAX (EAX ahora vale 21)
+	Add Eax, n3             ; Suma el valor de n3 (12) a EAX (EAX ahora vale 33)
+	Add Eax, n4             ; Suma el valor de n4 (13) a EAX (EAX ahora vale 46)
+
+	Mov resultado, Eax      ; Guarda la suma final almacenada en EAX dentro de la variable 'resultado'
+
+	Invoke dwtoa, resultado, Addr ResEnTexto ; Convierte el número entero (DWord) en 'resultado' a texto ASCII en 'ResEnTexto'
+	Invoke MessageBox, 0, Addr ResEnTexto, Addr titulo, MB_OK ; Muestra un cuadro de mensaje con el texto "46" y título "Resultado"
+	Invoke ExitProcess, 0   ; Termina el proceso de forma limpia devolviendo el código de salida 0
+
+End start                   ; Marca el final del código fuente y define 'start' como punto de entrada

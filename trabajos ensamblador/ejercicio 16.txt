@@ -1,0 +1,38 @@
+.Const
+
+.Data?
+	ResEnTexto Byte 5 Dup(?)       ; Buffer para almacenar valores numéricos convertidos a texto
+
+.Data
+	titulo Byte "Control de Turbina", 0
+	msj1 Byte "Regulando flujo de combustible", 0
+	msj2 Byte "Velocidad de crucero estabilizada", 0
+	despedida Byte "Ciclo de control completado", 0
+	desp Byte "Estatus de turbina", 0
+	acel DWord 20                 ; Medición de aceleración unitaria
+	indice DWord 0H               ; Variable para almacenar el índice total (acel * 5)
+
+.Code
+
+start:
+	Mov Eax, acel                 ; Carga el valor de aceleración en EAX
+	Mov Ebx, 5                    ; Carga el multiplicador 5 en EBX
+	Mul Ebx                       ; Multiplica EAX por EBX (acel * 5)
+	Mov indice, Eax               ; Guarda el resultado de la multiplicación en 'indice'
+	Cmp Eax, 100                  ; Compara si el índice total es igual a 100
+	Jne regular                   ; Si es diferente de 100 (indice != 100), salta a 'regular'
+	Invoke MessageBox, 0, Addr msj2, Addr titulo, MB_OK ; Si es 100, muestra "Velocidad de crucero estabilizada"
+	Invoke dwtoa, indice, Addr ResEnTexto ; Convierte el índice numérico a texto
+	Invoke MessageBox, 0, Addr ResEnTexto, Addr titulo, MB_OK ; Muestra el índice numérico en pantalla
+	Jmp salida                    ; Salta al final del programa
+
+regular:
+	Invoke MessageBox, 0, Addr msj1, Addr titulo, MB_OK ; Muestra el mensaje "Regulando flujo de combustible"
+	Sub indice, 5                 ; Ajusta el índice restándole 5 unidades
+	Invoke dwtoa, indice, Addr ResEnTexto ; Convierte el índice ajustado a texto
+	Invoke MessageBox, 0, Addr ResEnTexto, Addr titulo, MB_OK ; Muestra el valor ajustado en un MessageBox
+
+salida:
+	Invoke MessageBox, 0, Addr despedida, Addr desp, MB_OK ; Mensaje final: "Ciclo de control completado"
+	Invoke ExitProcess, 0         ; Finaliza el proceso
+End start

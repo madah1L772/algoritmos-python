@@ -1,0 +1,44 @@
+.Const
+
+.Data?
+	ResEnTexto Byte 5 Dup(?)       ; Buffer para almacenar los pasos en texto
+
+.Data
+	titulo Byte "Actividad Fisica", 0
+	msj1 Byte "Meta diaria superada con bonus", 0
+	msj2 Byte "Objetivo basico alcanzado", 0
+	despedida Byte "Sincronizando reloj", 0
+	desp Byte "Estatus de actividad", 0
+	dia1 DWord 250                ; Pasos caminados el día 1
+	dia2 DWord 200                ; Pasos caminados el día 2
+	dia3 DWord 300                ; Pasos caminados el día 3
+	dia4 DWord 150                ; Pasos caminados el día 4
+	dia5 DWord 200                ; Pasos caminados el día 5
+	pasos DWord 0H                ; Variable para el total de tramos/pasos acumulados
+
+.Code
+
+start:
+	Mov Eax, dia1                 ; Carga los pasos del día 1 en EAX
+	Add Eax, dia2                 ; Suma los pasos del día 2
+	Add Eax, dia3                 ; Suma los pasos del día 3
+	Add Eax, dia4                 ; Suma los pasos del día 4
+	Add Eax, dia5                 ; Suma los pasos del día 5
+	Mov pasos, Eax                ; Guarda el total de pasos en la variable 'pasos'
+	Cmp Eax, 1000                 ; Compara si el total de pasos es mayor a 1000
+	Jg metaSuperada               ; Si es estrictamente mayor a 1000, salta a 'metaSuperada'
+	Invoke MessageBox, 0, Addr msj2, Addr titulo, MB_OK ; Si es menor o igual, imprime objetivo básico
+	Invoke dwtoa, pasos, Addr ResEnTexto ; Convierte el total de pasos a texto
+	Invoke MessageBox, 0, Addr ResEnTexto, Addr titulo, MB_OK ; Muestra el total de pasos en pantalla
+	Jmp salida                    ; Salta al bloque de salida
+
+metaSuperada:
+	Add pasos, 100                ; Suma 100 pasos extra de bonificación
+	Invoke MessageBox, 0, Addr msj1, Addr titulo, MB_OK ; Imprime "Meta diaria superada con bonus"
+	Invoke dwtoa, pasos, Addr ResEnTexto ; Convierte el total con bonus a texto
+	Invoke MessageBox, 0, Addr ResEnTexto, Addr titulo, MB_OK ; Muestra el total actualizado
+
+salida:
+	Invoke MessageBox, 0, Addr despedida, Addr desp, MB_OK ; Mensaje final: "Sincronizando reloj"
+	Invoke ExitProcess, 0         ; Termina la ejecución
+End start

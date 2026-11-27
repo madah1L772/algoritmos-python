@@ -1,0 +1,24 @@
+.Const                      ; Segmento para constantes (vacío en este programa)
+
+.Data?                      ; Segmento para variables no inicializadas (reservadas en memoria sin valor previo)
+	ResEnTexto Byte 5 Dup(?) ; Reserva 5 bytes sin inicializar para guardar el área convertida a texto ASCII
+
+.Data                       ; Segmento para variables inicializadas (datos definidos desde el inicio)
+	base DWord 0AH          ; Entero de 32 bits en hexadecimal: 0AH = 10 en decimal (base del triángulo)
+	altura DWord 0BH        ; Entero de 32 bits en hexadecimal: 0BH = 11 en decimal (altura del triángulo)
+	resultado DWord 0H      ; Variable de 32 bits inicializada en 0 para guardar el área ((10 * 11) / 2 = 55 / 37H)
+	titulo Byte "Área", 0     ; Cadena ASCII terminada en nulo (0) que se mostrará como título de la ventana
+
+.Code                       ; Segmento donde reside el código ejecutable del programa
+
+start:                      ; Etiqueta que marca el punto de inicio del programa
+	Mov Eax, base           ; Carga el valor de 'base' (10) en el registro acumulador EAX
+	IMul Eax, altura        ; Multiplica con signo EAX (10) por 'altura' (11) y guarda 110 en EAX
+	Shr Eax, 1              ; Desplaza los bits de EAX 1 posición a la derecha (equivale a dividir entre 2 sin signo: 110 / 2 = 55)
+	Mov resultado, Eax      ; Almacena el área calculada (55) en la variable 'resultado'
+
+	Invoke dwtoa, resultado, Addr ResEnTexto ; Convierte el entero en 'resultado' a cadena de texto ASCII en 'ResEnTexto'
+	Invoke MessageBox, 0, Addr ResEnTexto, Addr titulo, MB_OK ; Muestra un cuadro con el texto "55" y título "Área"
+	Invoke ExitProcess, 0   ; Termina el proceso de forma limpia devolviendo el código de salida 0
+
+End start                   ; Marca el final del código fuente y define 'start' como punto de entrada

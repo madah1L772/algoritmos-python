@@ -1,0 +1,29 @@
+.Const                      ; Segmento para constantes (vacío en este programa)
+
+.Data?                      ; Segmento para variables no inicializadas (reservadas en memoria sin valor previo)
+ResEnTexto Byte 5 Dup(?)    ; Reserva 5 bytes sin inicializar para guardar el peso convertido a cadena ASCII
+.Data                       ; Segmento para variables inicializadas (datos definidos desde el inicio)
+	pTotal Byte "Peso calibrado.", 0 ; Cadena ASCII terminada en nulo (0) usada como título en los cuadros de peso
+	msj1 Byte "Carga de calibración exacta detectada", 0 ; Mensaje ASCII cuando el peso acumulado es igual a 210
+	msj2 Byte "Carga estándar de operación", 0 ; Mensaje ASCII cuando el peso acumulado no es igual a 210
+	despedida Byte "Puertas cerrandose", 0 ; Mensaje ASCII de cierre terminado en nulo (0)
+	desp Byte "Estatus de calibración", 0 ; Cadena ASCII terminada en nulo (0) usada como título de la ventana final
+	pesoC DWord 0H          ; Variable de 32 bits inicializada en 0 para almacenar el peso calibrado (80 + 80 + 50 = 210 / D2H)
+
+
+.Code                       ; Segmento donde reside el código ejecutable del programa
+
+start:                      ; Etiqueta que marca el punto de inicio del programa
+
+	Mov Eax, 80             ; Carga el valor 80 en el registro acumulador EAX
+	Add Eax, 80             ; Suma 80 al contenido de EAX (EAX pasa a valer 160)
+	Add Eax, 50             ; Suma 50 al contenido de EAX (EAX pasa a valer 210)
+	Mov pesoC, Eax          ; Guarda la suma total (210) desde EAX en la variable 'pesoC'
+	Cmp Eax, 210            ; Compara el valor de EAX (210) contra 210
+	Je exacto               ; Si EAX es igual (Jump if Equal) a 210, salta a la etiqueta 'exacto'
+	Invoke MessageBox, 0, Addr msj2, Addr pTotal, MB_OK ; Si EAX no es 210, muestra el mensaje de carga estándar
+	Invoke dwtoa, pesoC, Addr ResEnTexto ; Convierte 'pesoC' a cadena ASCII en 'ResEnTexto'
+	Invoke MessageBox, 0, Addr ResEnTexto, Addr pTotal, MB_OK ; Muestra un cuadro con el valor numérico del peso
+	Jmp salida              ; Salta incondicionalmente a 'salida' para omitir el bloque 'exacto'
+
+exacto:                     ; Etiqueta ejecutada solo cuando E

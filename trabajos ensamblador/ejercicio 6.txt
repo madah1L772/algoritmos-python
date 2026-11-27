@@ -1,0 +1,23 @@
+.Const                      ; Segmento para constantes (vacío en este programa)
+
+.Data?                      ; Segmento para variables no inicializadas (reservadas en memoria sin valor previo)
+	ResEnTexto Byte 5 Dup(?) ; Reserva 5 bytes sin inicializar para guardar el resultado convertido a texto ASCII
+
+.Data                       ; Segmento para variables inicializadas (datos definidos desde el inicio)
+	op1 DWord 0AH           ; Entero de 32 bits en hexadecimal: 0AH = 10 en decimal (minuendo)
+	op2 DWord 3H            ; Entero de 32 bits en hexadecimal: 3H = 3 en decimal (sustraendo)
+	resultado DWord 0H      ; Variable de 32 bits inicializada en 0 para guardar la resta (10 - 3 = 7)
+	titulo Byte "Resultado", 0 ; Cadena ASCII terminada en nulo (0) que se mostrará como título de la ventana
+
+.Code                       ; Segmento donde reside el código ejecutable del programa
+
+start:                      ; Etiqueta que marca el punto de inicio del programa
+	Mov Eax, op1            ; Carga el valor de op1 (10) en el registro acumulador EAX
+	Sub Eax, op2            ; Resta op2 (3) al contenido de EAX (EAX pasa a valer 7)
+	Mov resultado, Eax      ; Almacena el resultado de la resta (7) en la variable 'resultado'
+
+	Invoke dwtoa, resultado, Addr ResEnTexto ; Convierte el entero en 'resultado' a cadena de texto ASCII en 'ResEnTexto'
+	Invoke MessageBox, 0, Addr ResEnTexto, Addr titulo, MB_OK ; Muestra un cuadro con el texto "7" y título "Resultado"
+	Invoke ExitProcess, 0   ; Termina el proceso de forma limpia devolviendo el código de salida 0
+
+End start                   ; Marca el final del código fuente y define 'start' como punto de entrada

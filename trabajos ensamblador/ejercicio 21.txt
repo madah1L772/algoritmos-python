@@ -1,0 +1,41 @@
+.Const
+
+.Data?
+	ResEnTexto Byte 5 Dup(?)       ; Buffer de texto para experiencia
+
+.Data
+	titulo Byte "Sistema de Experiencia", 0
+	msj1 Byte "Subiste de nivel!", 0
+	msj2 Byte "Puntos acumulados: nivel insuficiente", 0
+	despedida Byte "Guardando progreso del juego", 0
+	desp Byte "Estatus de jugador", 0
+	enemigo1 DWord 30             ; Experiencia otorgada por el enemigo 1
+	enemigo2 DWord 40             ; Experiencia otorgada por el enemigo 2
+	enemigo3 DWord 25             ; Experiencia otorgada por el enemigo 3
+	enemigo4 DWord 35             ; Experiencia otorgada por el enemigo 4
+	exp DWord 0H                  ; Variable para la experiencia acumulada total
+	nivel DWord 1                 ; Nivel actual del personaje
+
+.Code
+
+start:
+	Mov Eax, enemigo1             ; Carga la experiencia del enemigo 1 en EAX
+	Add Eax, enemigo2             ; Suma la experiencia del enemigo 2
+	Add Eax, enemigo3             ; Suma la experiencia del enemigo 3
+	Add Eax, enemigo4             ; Suma la experiencia del enemigo 4
+	Mov exp, Eax                  ; Almacena la experiencia total en la variable 'exp'
+	Cmp Eax, 120                  ; Compara si la experiencia acumulada es mayor o igual a 120
+	Jge subirNivel                ; Si es mayor o igual, salta a la etiqueta 'subirNivel'
+	Invoke MessageBox, 0, Addr msj2, Addr titulo, MB_OK ; Si es menor, imprime puntos insuficientes
+	Invoke dwtoa, exp, Addr ResEnTexto ; Convierte la experiencia acumulada a texto
+	Invoke MessageBox, 0, Addr ResEnTexto, Addr titulo, MB_OK ; Muestra el total de puntos acumulados
+	Jmp salida                    ; Salta a la salida
+
+subirNivel:
+	Add nivel, 1                  ; Aumenta 1 nivel al personaje
+	Invoke MessageBox, 0, Addr msj1, Addr titulo, MB_OK ; Muestra el mensaje de felicitación "Subiste de nivel!"
+
+salida:
+	Invoke MessageBox, 0, Addr despedida, Addr desp, MB_OK ; Mensaje final: "Guardando progreso del juego"
+	Invoke ExitProcess, 0         ; Finaliza la ejecución
+End start

@@ -1,0 +1,41 @@
+.Const                      ; Segmento para constantes (vacío en este programa)
+
+.Data?                      ; Segmento para variables no inicializadas (reservadas en memoria sin valor previo)
+	ResEnTexto Byte 5 Dup(?) ; Reserva 5 bytes sin inicializar para guardar el total final convertido a texto ASCII
+
+.Data                       ; Segmento para variables inicializadas (datos definidos desde el inicio)
+	; Producto A: 4 unidades x 25
+	cantA	DWord 4             ; Cantidad del producto A en decimal: 4 unidades
+	precioA DWord 0019H         ; Precio unitario del producto A en hexadecimal: 0019H = 25 en decimal
+
+	; Producto B: 2 unidades x 60
+	cantB	DWord 2             ; Cantidad del producto B en decimal: 2 unidades
+	precioB DWord 003CH         ; Precio unitario del producto B en hexadecimal: 003CH = 60 en decimal
+
+	; Producto C: 5 unidades x 15
+	cantC	DWord 5             ; Cantidad del producto C en decimal: 5 unidades
+	precioC DWord 0FH           ; Precio unitario del producto C en hexadecimal: 0FH = 15 en decimal
+
+	totalfinal DWord 0          ; Variable de 32 bits inicializada en 0 para almacenar la suma total (100 + 120 + 75 = 295 / 127H)
+	titulo Byte "Resultado", 0  ; Cadena ASCII terminada en nulo (0) que se mostrará como título de la ventana
+
+.Code                       ; Segmento donde reside el código ejecutable del programa
+
+start:                      ; Etiqueta que marca el punto de inicio del programa
+	; 1. Limpiar el acumulador
+	Mov Ebx, 0              ; Inicializa EBX en 0 para usarlo como acumulador general del total
+
+	; 2. Producto A: 4 * 25 = 100
+	Mov Eax, cantA          ; Carga la cantidad del producto A (4) en EAX
+	IMul Eax, precioA       ; Multiplica con signo EAX (4) por precioA (25) y guarda 100 en EAX
+	Add Ebx, Eax            ; Suma el subtotal del producto A (100) al acumulador EBX (EBX = 100)
+
+	; 3. Producto B: 2 * 60 = 120
+	Mov Eax, cantB          ; Carga la cantidad del producto B (2) en EAX
+	IMul Eax, precioB       ; Multiplica con signo EAX (2) por precioB (60) y guarda 120 en EAX
+	Add Ebx, Eax            ; Suma el subtotal del producto B (120) al acumulador EBX (EBX = 220)
+
+	; 4. Producto C: 5 * 15 = 75
+	Mov Eax, cantC          ; Carga la cantidad del producto C (5) en EAX
+	IMul Eax, precioC       ; Multiplica con signo EAX (5) por precioC (15) y guarda 75 en EAX
+	Add Ebx, Eax            ; Suma el subtotal del producto C (75) al acumulador

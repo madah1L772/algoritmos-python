@@ -1,0 +1,19 @@
+.Const                  ; Segmento para constantes (valores fijos que no cambian durante la ejecución)
+
+.Data?                  ; Segmento para variables no inicializadas (se reservan en memoria sin valor previo)
+
+.Data                   ; Segmento para variables inicializadas (datos definidos desde el inicio)
+	saludo Byte "Hola Reyli", 0   ; Cadena de caracteres ASCII terminada en nulo (0) para el cuerpo del mensaje
+	titulo Byte "UAN", 0          ; Cadena de caracteres ASCII terminada en nulo (0) para el título de la ventana
+
+.Code                   ; Segmento donde se escribe el código ejecutable del programa
+
+start:                  ; Etiqueta que marca el punto de entrada (inicio) del programa
+	; Llama a la función MessageBox de la API de Windows:
+	; 0 = sin ventana padre (HWND), Addr saludo = texto del mensaje, Addr titulo = título, MB_OK = botón "Aceptar"
+	Invoke MessageBox, 0, Addr saludo, Addr titulo, MB_OK
+	
+	; Llama a ExitProcess con código 0 para finalizar el proceso de forma limpia
+	Invoke ExitProcess, 0
+
+End start               ; Indica el final del código fuente y especifica que la ejecución comienza en 'start'

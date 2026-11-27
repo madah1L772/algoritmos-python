@@ -1,0 +1,31 @@
+.Const
+
+.Data?
+
+.Data
+	edad DWord 014                ; Variable que almacena la edad a evaluar (14)
+	mayor Byte "Si puede pasar", 0  ; Mensaje impreso si cumple con la condición de edad
+	menor Byte "No puede pasar", 0  ; Mensaje impreso si no cumple con la condición
+	adios Byte "Adios", 0           ; Mensaje de despedida general
+	filtro Byte "Filtro", 0         ; Título de la ventana para el mensaje de filtro/acceso
+	despedida Byte "Despedida", 0   ; Título de la ventana para el mensaje de despedida
+
+.Code
+
+start:
+	Mov Eax, edad                 ; Carga el valor de la variable 'edad' en el registro EAX
+	Cmp Eax, 012                  ; Compara el valor de EAX con el límite establecido (12)
+	Jl restriccion                ; Si EAX es menor que 12, salta a la etiqueta 'restriccion'
+
+	Invoke MessageBox, 0, Addr mayor, Addr filtro, MB_OK ; Si es mayor o igual, muestra "Si puede pasar"
+	Jmp salida                    ; Salta a la etiqueta 'salida' para el cierre estándar
+
+restriccion:
+	Invoke MessageBox, 0, Addr menor, Addr filtro, MB_OK ; Muestra "No puede pasar" si la edad es menor al límite
+	Invoke ExitProcess, 0         ; Termina la ejecución del programa de forma inmediata
+
+salida:
+	Invoke MessageBox, 0, Addr adios, Addr despedida, MB_OK ; Muestra el mensaje final de "Adios"
+	Invoke ExitProcess, 0         ; Finaliza el proceso del programa correctamente
+
+End start
